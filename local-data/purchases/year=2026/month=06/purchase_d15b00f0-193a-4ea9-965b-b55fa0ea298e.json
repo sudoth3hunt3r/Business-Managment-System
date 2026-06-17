@@ -1,0 +1,16 @@
+{
+  "id": "d15b00f0-193a-4ea9-965b-b55fa0ea298e",
+  "type": "purchase",
+  "supplierName": "silk saree",
+  "sareeType": "Kanjivaram silk",
+  "quantity": 10,
+  "costPerUnit": 2500,
+  "transportCost": 500,
+  "subtotal": 25000,
+  "totalCost": 25500,
+  "costPerUnitFull": 2550,
+  "paymentStatus": "paid",
+  "purchaseDate": "2026-06-17",
+  "notes": "First Stock",
+  "createdAt": "2026-06-17T04:39:04.175Z"
+}

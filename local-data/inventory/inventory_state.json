@@ -1,0 +1,15 @@
+{
+  "items": {
+    "silk saree": {
+      "quantity": 10,
+      "avgCostPerUnit": 0,
+      "lastUpdated": "2026-06-17T04:37:27.879Z"
+    },
+    "Kanjivaram silk": {
+      "quantity": 9,
+      "avgCostPerUnit": 2550,
+      "lastUpdated": "2026-06-17T04:40:09.524Z"
+    }
+  },
+  "updatedAt": "2026-06-17T04:40:09.524Z"
+}

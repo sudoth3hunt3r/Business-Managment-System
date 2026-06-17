@@ -1,0 +1,19 @@
+{
+  "id": "2756d102-9bc8-43ce-b51d-27e5f2c936e7",
+  "type": "sale",
+  "customerName": "kamala sirisena",
+  "customerId": null,
+  "channel": "website",
+  "sareeType": "Linen",
+  "quantity": 1,
+  "salePricePerUnit": 4200,
+  "costPricePerUnit": 3000,
+  "discount": 0,
+  "totalRevenue": 4200,
+  "totalCost": 3000,
+  "grossProfit": 1200,
+  "marginPercent": 28.57,
+  "saleDate": "2026-06-17",
+  "notes": "",
+  "createdAt": "2026-06-17T03:43:51.577Z"
+}

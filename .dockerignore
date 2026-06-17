@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+.git
+.gitignore
+README.md
+frontend/node_modules
+frontend/dist
+backend/node_modules
+.github
+**/*.test.js
+coverage/

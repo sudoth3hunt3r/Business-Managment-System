@@ -1,0 +1,120 @@
+name: CD — Deploy to Lambda
+
+on:
+  push:
+    branches: [main]   # CD only runs when code merges to main
+
+env:
+  AWS_REGION:       ap-southeast-1
+  ECR_REPOSITORY:   saree-app
+  STAGING_FUNCTION: saree-app-staging
+  PROD_FUNCTION:    saree-app-prod
+
+jobs:
+  # ── Job 1: Deploy to staging ────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy — staging
+    runs-on: ubuntu-latest
+    environment: staging
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Update Lambda — staging
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          echo "Deploying image: $IMAGE_URI"
+
+          aws lambda update-function-code \
+            --function-name $STAGING_FUNCTION \
+            --image-uri $IMAGE_URI
+
+          # Wait until the update is complete before publishing a version
+          aws lambda wait function-updated \
+            --function-name $STAGING_FUNCTION
+
+          VERSION=$(aws lambda publish-version \
+            --function-name $STAGING_FUNCTION \
+            --description "Deploy ${{ github.sha }}" \
+            --query Version --output text)
+
+          echo "Published version: $VERSION"
+
+          aws lambda update-alias \
+            --function-name $STAGING_FUNCTION \
+            --name live \
+            --function-version $VERSION
+
+          echo "### ✅ Staging deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- Version: \`$VERSION\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Image: \`$IMAGE_URI\`" >> $GITHUB_STEP_SUMMARY
+
+  # ── Job 2: Deploy to production (requires manual approval) ──────────────────
+  deploy-prod:
+    name: Deploy — production
+    needs: deploy-staging       # cannot run until staging passes
+    runs-on: ubuntu-latest
+    environment: production     # <── this environment has required reviewers set in GitHub
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Update Lambda — production
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          echo "Deploying image to production: $IMAGE_URI"
+
+          aws lambda update-function-code \
+            --function-name $PROD_FUNCTION \
+            --image-uri $IMAGE_URI
+
+          aws lambda wait function-updated \
+            --function-name $PROD_FUNCTION
+
+          VERSION=$(aws lambda publish-version \
+            --function-name $PROD_FUNCTION \
+            --description "Deploy ${{ github.sha }}" \
+            --query Version --output text)
+
+          echo "Published version: $VERSION"
+
+          aws lambda update-alias \
+            --function-name $PROD_FUNCTION \
+            --name live \
+            --function-version $VERSION
+
+          echo "### 🚀 Production deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- Version: \`$VERSION\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,19 @@
+{
+  "id": "440b15f0-edf4-4dcb-a573-af347922ea6b",
+  "type": "sale",
+  "customerName": "kamala sirisena",
+  "customerId": null,
+  "channel": "peer",
+  "sareeType": "Kanjivaram silk",
+  "quantity": 1,
+  "salePricePerUnit": 3500,
+  "costPricePerUnit": 2550,
+  "discount": 0,
+  "totalRevenue": 3500,
+  "totalCost": 2550,
+  "grossProfit": 950,
+  "marginPercent": 27.14,
+  "saleDate": "2026-06-17",
+  "notes": "GIft ",
+  "createdAt": "2026-06-17T04:40:09.520Z"
+}

@@ -1,0 +1,26 @@
+version: '3.9'
+
+# Runs the full containerised app locally — mirrors what Lambda runs in production.
+# The only difference: S3_BUCKET is empty so data goes to ./local-data/ instead.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '8080:8080'
+    environment:
+      NODE_ENV: development
+      PORT: 8080
+      S3_BUCKET: ''              # empty = local file mode
+      AWS_REGION: ap-southeast-1
+      CORS_ORIGIN: '*'
+    volumes:
+      # Persist local-data between container restarts
+      - ./local-data:/app/local-data
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8080/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
